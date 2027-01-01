@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How fast should you sell a large block? Replication of Almgren and Chriss (2000)</title>
+<meta name="description" content="A replication of Almgren and Chriss (2000) on optimal execution: every number in the paper reproduced, including Table 2, then the model and its calibration rule tested on real Dow 30 prices.">
+<!-- Generated from docs/index.template.html by tools/render.py. Every number comes from reports/results.json. -->
+<style>
+  :root { --ink: #191919; --ink2: #666666; --accent: #1d5fb0; --deep: #0f2f57; --card: #f3f6fa; --line: #dde3ea; --bg: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #e8ecf0; --ink2: #a8b2bd; --accent: #7fb2ee; --card: #18212b; --line: #2a3644; --bg: #0f151c; }
+    figure img { background: #fff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  h1, h2, h3 { font-family: Cambria, Georgia, serif; line-height: 1.2; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header.hero { background: #0f2f57; color: #fff; padding: 64px 0 48px; }
+  .hero h1 { font-size: clamp(32px, 5vw, 50px); margin: 0 0 12px; }
+  .hero p.lead { font-size: 20px; color: #e3ecf7; max-width: 780px; margin: 0 0 26px; }
+  .hero .meta { color: #a9c4e6; font-size: 15px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 24px; }
+  .btn { display: inline-block; padding: 11px 18px; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: 15px; }
+  .btn.primary { background: #f47230; color: #191919; }
+  .btn.ghost { border: 1.5px solid #a9c4e6; color: #fff; }
+  nav.toc { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+  nav.toc .wrap { display: flex; gap: 22px; overflow-x: auto; padding: 12px 24px; font-size: 15px; white-space: nowrap; }
+  nav.toc a { text-decoration: none; color: var(--ink2); }
+  section { padding: 48px 0 8px; }
+  section h2 { font-size: 30px; margin: 0 0 8px; }
+  p.sub { color: var(--ink2); max-width: 800px; margin-top: 0; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin: 24px 0; }
+  .stat { background: var(--card); border-radius: 12px; padding: 20px; }
+  .stat .n { font-family: Cambria, Georgia, serif; font-size: 40px; font-weight: 700; color: var(--accent); line-height: 1.1; }
+  .stat .l { font-weight: 700; }
+  .stat .s { color: var(--ink2); font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 15px; }
+  th { text-align: left; background: #0f2f57; color: #fff; padding: 9px 11px; font-weight: 600; }
+  td { padding: 9px 11px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .scroll { overflow-x: auto; }
+  figure { margin: 24px 0; }
+  figure img { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; }
+  figcaption { color: var(--ink2); font-size: 14px; margin-top: 8px; }
+  .note { background: var(--card); border-left: 4px solid #f47230; border-radius: 8px; padding: 16px 20px; margin: 24px 0; }
+  code { font-size: 15px; }
+  footer { margin-top: 56px; padding: 28px 0 44px; border-top: 1px solid var(--line); color: var(--ink2); font-size: 14px; }
+</style>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>How fast should you sell a large block?</h1>
+    <p class="lead">A replication of Almgren and Chriss (2000): the optimal execution schedule, its efficient frontier and
+      every number in the paper reproduced, then the model run with its own calibration rule on real Dow stocks.</p>
+    <div class="btns">
+      <a class="btn primary" href="#results">See the results</a>
+      <a class="btn ghost" href="https://github.com/ShubhamOzza/optimal-execution-almgren-chriss-2000">Code on GitHub</a>
+      <a class="btn ghost" href="https://github.com/ShubhamOzza/optimal-execution-almgren-chriss-2000/blob/main/notebooks/Almgren_Chriss_Replication.ipynb">The notebook</a>
+    </div>
+    <div class="meta">Shubham Oza &middot; Independent project, paper replication &middot; data to {{results.real.last_date}}</div>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#results">Results</a><a href="#frontier">The frontier</a><a href="#table2">Table 2</a>
+  <a href="#extensions">Events and two stocks</a><a href="#real">Real prices</a><a href="#limits">Limits</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="results">
+  <h2>Results at a glance</h2>
+  <div class="stats">
+    <div class="stat"><div class="n">{{results.paper.kappa:.3f}}</div><div class="l">kappa per day on the paper's test case</div>
+      <div class="s">paper: about {{targets.kappa.kappa}}</div></div>
+    <div class="stat"><div class="n">${{results.table2.worst_abs:.2f}}</div><div class="l">largest gap to the twelve cells of Table 2</div>
+      <div class="s">by dynamic programming</div></div>
+    <div class="stat"><div class="n">{{results.real.pooled.m1.var95_exceed:.1%}}</div><div class="l">real windows above the 95% L-VaR</div>
+      <div class="s">{{results.real.n_windows:,}} liquidations of {{results.real.n_stocks}} Dow stocks</div></div>
+    <div class="stat"><div class="n">{{results.real.serial_max_ratio:.0e}}</div><div class="l">most that 10-minute serial correlation is worth</div>
+      <div class="s">as a share of the daily impact cost</div></div>
+  </div>
+  <p class="sub">{{results.n_pass}} of {{results.n_claims}} pre-registered claims hold.</p>
+  <div class="scroll">{{htmltable:claims}}</div>
+</section>
+
+<section id="frontier">
+  <h2>The schedule and the efficient frontier</h2>
+  <p class="sub">The closed-form schedule equals a direct numerical minimisation, and re-optimising on any later day gives the
+    same plan. At lambda = 1e-6 the schedule sells {{results.paper.day1_share.tangent:.0%}} on day 1, cuts the variance of the
+    straight line by {{results.paper.variance_cut_vs_naive:.0%}} and costs {{results.paper.cost_rise_vs_naive:.0%}} more.</p>
+  <figure><img src="figures/fig1_frontier.png" alt="Efficient frontier of expected shortfall against its variance, with strategies A, B, C and the lambda 1e-6 tangent"></figure>
+  <figure><img src="figures/fig2_trajectories.png" alt="Shares held over five days for the four strategies"></figure>
+  <figure><img src="figures/fig3_lvar.png" alt="Frontier in the standard deviation plane with the 95% value-at-risk tangent"></figure>
+  <div class="scroll">{{htmltable:frontier}}</div>
+</section>
+
+<section id="table2">
+  <h2>Table 2: the value of serial correlation</h2>
+  <p class="sub">The paper's shortcut formula does not give its own table. A dynamic programme over the deviation from the
+    base schedule does, to the dollar, and only with the table's negative correlations.</p>
+  <figure><img src="figures/fig5_table2.png" alt="Table 2 gains by participation rate: paper, the dynamic programme and equation 28"></figure>
+  <div class="scroll">{{htmltable:table2}}</div>
+</section>
+
+<section id="extensions">
+  <h2>A scheduled event, and two securities</h2>
+  <p class="sub">Ahead of an announcement that may quadruple volatility, the optimal trader arrives holding
+    {{results.shift.diff_pct_X:.1f}}% less of the position than a plan that ignores it. With two securities, the first one's path
+    stays within {{results.two_sec.X10M.sec1_vs_single_pct_X:.1f}}% of its single-security path.</p>
+  <figure><img src="figures/fig4_parameter_shift.png" alt="Holdings before and after a volatility event on day 2, with the two branches"></figure>
+  <figure><img src="figures/fig6_two_securities.png" alt="Holdings of two securities over five days for four risk aversions"></figure>
+</section>
+
+<section id="real">
+  <h2>Real prices, 2016 to 2025</h2>
+  <p class="sub">Calibrated on {{config.real.calib_days}} days and tested on the next {{config.real.window_days}}, the model's risk forecast matches real closes on average,
+    and the 95% L-VaR is exceeded in {{results.real.pooled.m1.var95_exceed:.1%}} of windows. One registered claim failed because
+    the risk measure mixed known cost differences with risk; a post hoc measure, labelled as such, shows the risk-averse
+    schedule cutting unexpected risk in {{results.post_hoc.resid.ac_lower_sd:.0%}} of stocks.</p>
+  <figure><img src="figures/fig7_real_frontier.png" alt="Realised mean shortfall against the sd of unexpected shortfall, model forecast and realised"></figure>
+  <figure><img src="figures/fig8_zscores.png" alt="Histogram of standardised shortfall errors against a normal curve"></figure>
+  <figure><img src="figures/fig9_serial.png" alt="Ten-minute autocorrelation by stock and its value relative to impact cost"></figure>
+  <div class="scroll">{{htmltable:real}}</div>
+</section>
+
+<section id="limits">
+  <h2>Limits</h2>
+  <p class="sub">My sales never happened, so market impact is the model's formula, not observed. The spread comes from a
+    daily-bar estimator that sits at the one-cent floor in {{results.real.share_spread_floor:.0%}} of windows. Figure 4's outcome
+    probabilities are my assumption.</p>
+</section>
+
+</main>
+
+<footer><div class="wrap">Shubham Oza &middot; <a href="https://shubhamozza.github.io/shubhamoza.github.io/">Portfolio</a> &middot;
+  Every number on this page is generated from reports/results.json.</div></footer>
+</body>
+</html>

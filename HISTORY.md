@@ -60,3 +60,17 @@ linear model scales with the position.
 
 The ten-minute download was slow, and one of the three download processes I ran in parallel died on a connection
 timeout; I added retries for connection errors.
+
+## 3. Notebook, documents, tests and the portfolio card
+
+Wrote the notebook builder and executed the notebook, rendered README.md, MODEL_CARD.md and docs/index.html from
+templates, and added tests for stored results and document sync next to the model tests. Twelve tests pass.
+
+Checking the prose against the stored results caught four sentences that said more than the data showed. I had written
+that A, B and C sit where Figure 1 puts them (the figure's points cannot be read from the PDF text, only its axes); that
+realised costs were below forecast for every schedule (not for the immediate sale, which has no price risk); that
+security 2 is sold almost at once (a quarter is still held after day 1); and that the risk-averse schedule costs "the
+extra the model predicted" (the realised extra cost is larger than the forecast). The ratio formula for "twice" was
+missing its factor of 3. All are fixed.
+
+One printed list showed NumPy's `np.float64(...)` wrappers; the cell now converts to plain floats.
