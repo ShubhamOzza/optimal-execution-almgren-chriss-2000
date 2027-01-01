@@ -22,3 +22,41 @@ one-period heuristic (28) does not reproduce Table 2, and the stationary dynamic
 closed form with an extra factor 1 / (1 - rho)^2, which only fits the table with the table's negative signs. That
 decided `method: stationary_dp` and tau = 1/39 of a day (the paper prints 0.0256 and says 39 periods a day). No price
 data was downloaded and no backtest was run before this commit.
+
+## 2. Code, the paper's computations, the real-data test and the first results
+
+Wrote the package: the closed-form schedule and its cost and variance (`model.py`), the serial-correlation dynamic
+programme (`serial.py`), the two-regime event strategy (`shift.py`), the two-security model (`multi.py`), Alpaca data
+(`data.py`) and the backtest (`real.py`). Thirteen of the fourteen registered claims pass.
+
+Two mistakes on the way, both caught by the direct minimiser that checks equation (17). I first built the paper's test
+case with Table 1's drift switched on, but Sections 2 and 3 have no drift, so the cost differed from equation (10).
+Then the direct minimiser disagreed with the closed form by thousands of shares: it reads the objective off as an exact
+quadratic, and the fixed cost epsilon times |n| has a kink when a probe point reverses a trade. For a sell-only schedule
+that term is the constant epsilon X, so I left it out of the read-off, as Appendix A.3 itself suggests.
+
+My first Monte Carlo check of the stationary dynamic programme was ill-posed: without a risk penalty the optimal
+deviation is a random walk, so its sample average never settles. I replaced it with a check of the one-day version,
+where the deviation is closed at the end of the day; its Monte Carlo agrees with the recursion, and long days converge
+to the stationary gain.
+
+Everything the paper computes reproduces. The Table 2 numbers need the dynamic programme, not the paper's own
+equation (28), and they fit only with the table's negative correlations. Section 4.1's "1,100 shares" is a slip for
+Table 1's 11,000.
+
+Real data: all 28 stocks have complete daily bars, no window had a move above the 30% filter, and the GE and 3M
+spin-offs are adjusted in Alpaca's prices. About half the windows sit at the one-cent spread floor, because the
+Abdi-Ranaldo estimate is zero when its average product is negative.
+
+Claim 11 fails as registered. I measured each strategy's risk as the variance of realised shortfall across a stock's
+windows, but that variance also contains the window-to-window differences in expected cost, and those are larger for
+the Almgren-Chriss schedule because it trades more on day 1, when impact is largest. Post hoc (config.yaml, post_hoc),
+I measured risk as the variance of realised minus predicted shortfall. On that measure the registered schedule beats
+TWAP in every stock, and the realised risk of each schedule is close to the model's forecast. This scores no claim.
+
+A second post hoc check: Appendix A.4 says 10 million shares of each security, but Figure 5's axes, read from the PDF
+text by the extractor, only hold the frontier for 1 million. The trajectories are the same for both sizes, because the
+linear model scales with the position.
+
+The ten-minute download was slow, and one of the three download processes I ran in parallel died on a connection
+timeout; I added retries for connection errors.

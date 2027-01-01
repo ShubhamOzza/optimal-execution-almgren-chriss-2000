@@ -59,3 +59,9 @@ claims:
   c12_z_sd_band: [0.85, 1.15]       # pooled sd of (realised - predicted) / predicted sd for TWAP
   c13_var95_band: [0.035, 0.065]    # share of windows whose realised shortfall exceeds the 95% L-VaR, for AC and TWAP
   c14_serial: {gain_to_cost: 0.01, share: 0.9}   # 10-min serial-correlation gain below 1% of daily impact cost in 90% of stocks
+
+post_hoc:                           # added after the first run; see HISTORY entry 2. Not part of the registered claims.
+  resid_risk:
+    reason: "c11 as registered uses the variance of realised shortfall across windows, which mixes price risk with differences in expected cost between windows (the spread estimate sits at the one-cent floor in about half of them). This measures risk as the variance of realised minus predicted shortfall."
+  figure_axes:
+    reason: "Appendix A.4 says 10 million shares of each security; Figure 5's axis ticks, read from the PDF text, show which size was plotted."

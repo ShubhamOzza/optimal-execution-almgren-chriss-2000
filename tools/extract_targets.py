@@ -131,6 +131,18 @@ def main() -> None:
                      "annual_variance_matrix_pct": [[g[4], g[5]], [g[6], g[7]]],
                      "holdings": int(m2.group(1)) * 1_000_000, "lambda_C": num(m3.group(1)), "page": p}
 
+    # Post hoc (added after the first run, HISTORY entry 2): the axis ticks of Figures 1 and 5, to see which position
+    # size Figure 5 was drawn for. The PDF text prints the x ticks, "x 10 / 12", the y ticks, "x 10 / 6".
+    axes = {}
+    for fig in ("Figure 1", "Figure 5"):
+        j = T.index(fig + ": ")
+        blk = T[T.rfind(PAGE_MARK, 0, j):j]
+        m = re.search(r"((?:[\d.]+ )+[\d.]+)\nx 10\n12\n((?:[\d.]+\n)+)x 10\n6\nExpected loss", blk)
+        assert m, fig
+        axes[fig.replace(" ", "").lower()] = {"V_max": float(m.group(1).split()[-1]) * 1e12,
+                                              "E_max": float(m.group(2).split()[-1]) * 1e6, "page": page_of(j)}
+    out["post_hoc_figure_axes"] = axes
+
     (ROOT / "paper" / "targets.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(out, indent=1, ensure_ascii=False))
 

@@ -129,5 +129,17 @@
   "holdings": 10000000,
   "lambda_C": -5e-08,
   "page": 39
+ },
+ "post_hoc_figure_axes": {
+  "figure1": {
+   "V_max": 2000000000000.0,
+   "E_max": 2500000.0,
+   "page": 17
+  },
+  "figure5": {
+   "V_max": 6000000000000.0,
+   "E_max": 3000000.0,
+   "page": 40
+  }
  }
 }
