@@ -392,7 +392,7 @@ floored in almost half the windows."""),
 How fast should you sell a large block? In the paper's model the answer is a closed-form schedule that front-loads the
 sale more the more you fear risk, and every number the paper gives for it reproduces, including Table 2 once the
 dynamic programme is written out. On {{results.real.n_windows:,}} real liquidations of Dow stocks, with the paper's own calibration
-rule, the model's cost and risk forecasts held, its 95% L-VaR was exceeded about 5% of the time, and trading on
+rule, the model's cost and risk forecasts held, its 95% L-VaR was exceeded in {{results.real.pooled.m1.var95_exceed:.1%}} of windows, and trading on
 ten-minute serial correlation was worth close to nothing. Against the straight line, the risk-averse schedule cut
 unexpected risk in every stock, at a higher average cost, as the model predicts. Those impact costs come from the paper's
 formula, not from real trades.
