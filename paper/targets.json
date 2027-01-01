@@ -1,0 +1,133 @@
+{
+ "source": "Almgren and Chriss, 'Optimal Execution of Portfolio Transactions', December 2000 version; pages are the PDF's page numbers, which equal the printed ones",
+ "table1": {
+  "S0": 50.0,
+  "T": 5.0,
+  "N": 5.0,
+  "sigma": 0.95,
+  "alpha": 0.02,
+  "epsilon": 0.0625,
+  "gamma": 2.5e-07,
+  "eta": 2.5e-06,
+  "static_holdings": 11000.0,
+  "lambda_u": 1e-06,
+  "lambda_v": 1.645,
+  "X": 1000000,
+  "annual_vol": 0.3,
+  "annual_growth": 0.1,
+  "days_per_year": 250,
+  "adv": 5000000,
+  "spread": 0.125,
+  "perm_participation": 0.1,
+  "temp_participation": 0.01,
+  "page": 25
+ },
+ "kappa": {
+  "kappa": 0.6,
+  "kappaT": 3.0,
+  "page": 24
+ },
+ "hold_risk": {
+  "sigma_sqrtT": 2.12,
+  "sqrtV_hold_musd": 2.12,
+  "ratio_to_linear": 2.0,
+  "page": 24
+ },
+ "xbar_text": {
+  "shares": 1100.0,
+  "pct_of_X": 0.11,
+  "page": 26
+ },
+ "fig2_lambdas": {
+  "A": 2e-06,
+  "B": 0.0,
+  "C": -2e-07,
+  "page": 18
+ },
+ "fig1_tangent_lambda": {
+  "lambda": 1e-06,
+  "page": 16
+ },
+ "table2": {
+  "participation": [
+   0.01,
+   0.02,
+   0.05,
+   0.1
+  ],
+  "eta": [
+   2.5e-06,
+   1.25e-06,
+   5e-07,
+   2.5e-07
+  ],
+  "rows": [
+   {
+    "rho": -0.1,
+    "gain": [
+     19.0,
+     38.0,
+     96.0,
+     192.0
+    ]
+   },
+   {
+    "rho": -0.2,
+    "gain": [
+     64.0,
+     129.0,
+     321.0,
+     643.0
+    ]
+   },
+   {
+    "rho": -0.5,
+    "gain": [
+     257.0,
+     514.0,
+     1286.0,
+     2571.0
+    ]
+   }
+  ],
+  "tau_text": 0.0256,
+  "periods_per_day": 39,
+  "rho_text": [
+   0.5,
+   0.2,
+   0.1
+  ],
+  "page": 31
+ },
+ "fig4": {
+  "vol0": 0.1,
+  "event_day_word": "second",
+  "vol_case1": 0.05,
+  "vol_case2": 0.4,
+  "probabilities": null,
+  "page": 34
+ },
+ "table3": {
+  "price": [
+   50,
+   100
+  ],
+  "adv": [
+   5000000,
+   20000000
+  ],
+  "annual_variance_matrix_pct": [
+   [
+    30,
+    10
+   ],
+   [
+    10,
+    15
+   ]
+  ],
+  "holdings": 10000000,
+  "lambda_C": -5e-08,
+  "page": 39
+ }
+}

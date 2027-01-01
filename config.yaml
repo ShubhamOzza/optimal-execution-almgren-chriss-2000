@@ -1,0 +1,61 @@
+# Pre-registered before any price data was downloaded or any backtest was run. Every setting the code uses lives here.
+paper:
+  citation: "Almgren, R. and Chriss, N. (2000). Optimal execution of portfolio transactions. Journal of Risk 3(2), 5-39."
+  version: "December 2000 preprint, 42 pages"
+
+model:                              # Sections 1-3 and Table 1 (p.25); the numbers themselves come from paper/targets.json
+  calibration_rule: paper           # sigma = S0 * vol / sqrt(250); eps = spread / 2; eta = spread / (1% ADV); gamma = spread / (10% ADV)
+  lambdas_fig2: [A, B, C]           # the three trajectories of Figures 1-2
+  frontier_lambda_grid: {min: -2.0e-7, max: 1.0e-4, n: 400}   # lambda values that trace the frontier (log spaced above 1e-9)
+  qp_check_lambdas: [2.0e-6, 1.0e-6, 0.0, -2.0e-7]            # closed form (17) against a direct minimiser of E + lambda V
+
+serial_correlation:                 # Section 4.2 and Table 2 (p.29-31)
+  tau_day: 0.02564102564102564      # 10 minutes of a 390-minute day, 1/39; the paper prints 0.0256 and says 39 periods
+  method: stationary_dp             # infinite-horizon, risk-neutral dynamic programme over the deviation from the base schedule
+  gamma: 0.0                        # footnote 18: permanent impact set to zero for this table
+
+parameter_shift:                    # Section 4.3 and Figure 4 (p.32-34)
+  event_after_day: 2                # "after close of trading on the second day"
+  probabilities: [0.5, 0.5]         # the paper does not state them; my assumption
+  lambda: 1.0e-6
+
+two_securities:                     # Appendix A.4 and Table 3 (p.39-41)
+  reading: vols_and_cov_root        # diagonal = annual vols 30% and 15%; off-diagonal 10% read as the root of the annual covariance, so cov = 0.10^2
+  spread: 0.125                     # not stated for security 2; "determine the model parameters just as in Section 3.4"
+  lambda: 1.0e-6
+
+real:                               # my extension: the paper's model and calibration rule on real US stock prices
+  source: "Alpaca market data API v2, consolidated (SIP) feed, prices adjusted for splits and dividends"
+  universe_name: "Dow Jones Industrial Average members on 2016-01-04"
+  universe: [AAPL, AXP, BA, CAT, CSCO, CVX, DD, DIS, GE, GS, HD, IBM, INTC, JNJ, JPM, KO, MCD, MMM, MRK, MSFT,
+             NKE, PFE, PG, TRV, UNH, UTX, V, VZ, WMT, XOM]
+  exclude: {DD: "merged into DowDuPont in 2017 and split in 2019; the ticker's history mixes companies",
+            UTX: "merged with Raytheon and renamed RTX in 2020; Alpaca's RTX history does not match UTX's prices"}
+  min_coverage: 0.95                # a stock needs bars on 95% of trading days in the sample, otherwise it is dropped
+  daily: {start: "2016-01-01", end: "2025-12-31"}
+  calib_days: 60                    # trailing window for sigma (std of daily $ changes), ADV (median volume), spread
+  spread_estimator: abdi_ranaldo_2017   # S = 2 sqrt(max(mean((c_t - m_t)(c_t - m_{t+1})), 0)); c = log close, m = log mid-range
+  spread_floor_usd: 0.01            # one tick
+  window_days: 5                    # T = 5 days, N = 5 daily trades, as in Table 1
+  execution: close                  # trade k executes at close k-1 minus impact, so price risk matches equation (3) exactly
+  participation: 0.2                # X = 20% of ADV, the paper's 1M of 5M
+  lambda_times_value: 50.0          # lambda * X * S0 = 50, the paper's 1e-6 * $50M, so risk aversion scales with position value
+  lambda_multipliers: [0.0, 0.1, 0.3, 1.0, 3.0, 10.0]   # 0 = TWAP (the naive strategy); 1 = the registered AC strategy
+  max_abs_move: 0.30                # drop a window if any close-to-close change in its calibration or trading days exceeds 30%
+  intraday: {start: "2024-01-01", end: "2025-12-31", timeframe: "10Min", session: ["09:30", "16:00"], tz: "America/New_York"}
+
+claims:
+  c1_table1_rel: 0.01               # sigma, alpha, eta, gamma, eps from the paper's rules within 1% of Table 1
+  c2_kappa: {kappa_abs: 0.05, kappaT_abs: 0.25}   # kappa ~ 0.6/day and kappa T ~ 3
+  c3_hold_risk: {sigma_sqrtT_abs: 0.005, sqrtV_rel: 0.005, ratio_rel: 0.05}   # sigma sqrt(T), hold sd, and "precisely twice" the linear sd
+  c4_xbar_rel: 0.05                 # x-bar = alpha / (2 lambda sigma^2) within 5% of Table 1's static holdings
+  c5_closed_form: {traj_shares: 1.0e-3, ev_rel: 1.0e-9}   # (17) equals the direct minimiser; (20) equals the direct sums
+  c6_time_consistency_shares: 1.0e-6   # re-optimising at each t_k reproduces the rest of the original path
+  c7_envelope_rel: 0.01             # frontier slope dE/dV = -lambda at lambda = 1e-6 and 2e-6, and 0 at the naive strategy
+  c8_table2: {abs_usd: 1.0, rel: 0.01}   # every Table 2 cell within $1 or 1%, whichever is larger
+  c9_shift_pct_X: 1.0               # Figure 4: holdings at the event differ from the no-event path by more than 1% of X
+  c10_two_sec_pct_X: 2.0            # A.4: security 1's path is within 2% of X of its single-security path at every t
+  c11_real_objective_share: 0.8     # realised E + lambda Var lower for AC than TWAP in at least 80% of stocks
+  c12_z_sd_band: [0.85, 1.15]       # pooled sd of (realised - predicted) / predicted sd for TWAP
+  c13_var95_band: [0.035, 0.065]    # share of windows whose realised shortfall exceeds the 95% L-VaR, for AC and TWAP
+  c14_serial: {gain_to_cost: 0.01, share: 0.9}   # 10-min serial-correlation gain below 1% of daily impact cost in 90% of stocks
